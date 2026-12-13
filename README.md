@@ -2,7 +2,7 @@
 
 Practice technical, resume-based, voice, camera, and coding interviews with AI-generated questions and feedback. The platform also includes ATS-style resume analysis, interview history, and progress tracking.
 
-The primary application is a React frontend and Node.js/Express API backed by PostgreSQL. The repository also contains a standalone Java 17/Spring Boot interview-session API for portfolio demonstration; it is not connected to the primary frontend or Express backend.
+The primary application is a React frontend and Node.js/Express API backed by PostgreSQL. The repository also includes a Java 17 Spring Boot REST API with Spring Data JPA and PostgreSQL for interview-session management.
 
 ## Live application
 
@@ -19,7 +19,7 @@ AI generation, answer feedback, and server-side voice transcription require prov
 - Practice with voice and camera interview flows.
 - Solve coding questions in an embedded editor with selectable languages.
 - Review interview history, results, leaderboard data, and admin overview.
-- Use a separate Java API to create and retrieve interview-session metadata.
+- Use the Spring Boot REST API to create, retrieve, update, delete, and paginate interview-session metadata.
 
 ## Architecture and technology
 
@@ -27,9 +27,9 @@ AI generation, answer feedback, and server-side voice transcription require prov
 | --- | --- |
 | Frontend | React 19, Vite 8, React Router, Tailwind CSS, Monaco Editor, MediaPipe |
 | Main API | Node.js, Express 5, PostgreSQL |
-| Java portfolio API | Java 17, Spring Boot 4.2, Maven |
+| Spring Boot REST API | Java 17, Spring Boot 4.2, Spring Data JPA, PostgreSQL, H2, Maven |
 | AI providers | OpenRouter, Gemini, DeepSeek, and OpenAI for question generation and feedback; OpenAI also supports voice transcription |
-| Tests and CI | Jest, JUnit 5, GitHub Actions |
+| Tests and CI | Jest, JUnit 5, Mockito, GitHub Actions |
 | Deployment config | Render Blueprint for the React/Express app, PostgreSQL, and Java API |
 
 ## Requirements
@@ -37,7 +37,7 @@ AI generation, answer feedback, and server-side voice transcription require prov
 - Node.js `20.19+` or `22.12+` and npm for the React frontend.
 - PostgreSQL (the API applies its schema migrations at startup).
 - API credentials for the AI features you want to use.
-- Java 17 and Maven 3.6.3+ only if running the standalone Java API.
+- Java 17 and Maven 3.6.3+ only if running the Java API.
 - Docker only if building an image or enabling Docker-based code execution.
 
 > **Database note:** The Express API applies versioned SQL migrations at startup. The Render Blueprint uses a free PostgreSQL database for testing; Render states free databases expire after 30 days, so do not use it for durable or important data.
@@ -126,7 +126,7 @@ Most application routes require authentication. The root route, `/api/status`, a
 
 GitHub Actions runs the backend tests, frontend lint/build, Java tests, and Java Docker image build on pushes and pull requests.
 
-## Standalone Java interview API
+## Spring Boot interview API
 
 This service runs alongside the main app and does not replace the Express API:
 
@@ -135,9 +135,9 @@ cd services/interview-api
 mvn spring-boot:run
 ```
 
-It defaults to port `8080` and respects `PORT`. Endpoints include `GET /actuator/health`, `POST /api/v1/interviews` with `{"role":"Backend Engineer"}`, `GET /api/v1/interviews`, and `GET /api/v1/interviews/{id}`. Session metadata is stored in memory and is lost on restart; do not send personal or sensitive data to this demo service.
+It defaults to port `8080` and respects `PORT`. Endpoints include `GET /actuator/health`, `POST /api/v1/interviews` with `{"role":"Backend Engineer"}`, paginated `GET /api/v1/interviews?page=0&size=20`, `GET /api/v1/interviews/{id}`, `PUT /api/v1/interviews/{id}` with `{"role":"Backend Engineer","status":"IN_PROGRESS"}`, and `DELETE /api/v1/interviews/{id}`. Interview metadata is stored in PostgreSQL via `DATABASE_URL`; local runs can set `DATABASE_URL`, `DB_USER`, and `DB_PASSWORD`. Tests use an isolated in-memory H2 database.
 
-The Java demo API is deployed at [ai-mock-interview-java-api.onrender.com](https://ai-mock-interview-java-api.onrender.com); its health endpoint is [`/actuator/health`](https://ai-mock-interview-java-api.onrender.com/actuator/health). This is separate from the main React/Express platform. The root [`render.yaml`](render.yaml) defines the Java demo API, Express API, React static site, and a free PostgreSQL database. The database is temporary (30-day expiry); choose a paid plan or another managed database for persistent production data. The Express service needs at least one AI provider key configured in Render for AI generation and answer feedback; configure a supported transcription key to enable server-side voice transcription. Never commit or share provider keys.
+The Spring Boot REST API is deployed at [ai-mock-interview-java-api.onrender.com](https://ai-mock-interview-java-api.onrender.com); its health endpoint is [`/actuator/health`](https://ai-mock-interview-java-api.onrender.com/actuator/health). It persists interview-session metadata to the Render PostgreSQL database. The root [`render.yaml`](render.yaml) defines the Java API, Express API, React static site, and a free PostgreSQL database. The database is temporary (30-day expiry); choose a paid plan or another managed database for persistent production data. The Express service needs at least one AI provider key configured in Render for AI generation and answer feedback; configure a supported transcription key to enable server-side voice transcription. Never commit or share provider keys.
 
 ## Planning templates
 
@@ -153,7 +153,7 @@ These are project-planning templates, not proof of prior professional Jira or Sc
 - Voice and camera features require browser permissions and may require HTTPS when deployed.
 - The coding runner is disabled by default in production. Use Docker isolation before accepting untrusted code; do not enable unsandboxed production execution.
 - The Render free PostgreSQL database expires after 30 days; use a persistent database for real user data.
-- The main React/Express app and Java API are separate services; deploying the Java API alone does not deploy the interview website.
+- The main React/Express application and Java API are deployed as separate services; deploying the Java API alone does not deploy the interview website.
 
 ## Repository layout
 
@@ -170,6 +170,6 @@ backend/
 ├── uploads/      # Local resume uploads (ignored by Git)
 └── frontend/     # React + Vite application
 services/
-└── interview-api/ # Standalone Java/Spring Boot API
+└── interview-api/ # Spring Boot REST API
 planning/          # Jira CSV and Excel tracker
 ```
