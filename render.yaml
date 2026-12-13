@@ -6,3 +6,44 @@ services:
     dockerfilePath: services/interview-api/Dockerfile
     dockerContext: services/interview-api
     healthCheckPath: /actuator/health
+
+  - type: web
+    name: ai-mock-interview-backend
+    runtime: node
+    plan: free
+    region: oregon
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/status
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ai-mock-interview-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: AI_PROVIDER
+        value: auto
+      - key: TRANSCRIPTION_PROVIDER
+        value: auto
+
+  - type: web
+    name: ai-mock-interview-web
+    runtime: static
+    rootDir: backend/frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_BASE_URL
+        value: https://ai-mock-interview-backend.onrender.com/api
+
+databases:
+  - name: ai-mock-interview-db
+    databaseName: ai_mock_interview
+    user: ai_mock_interview_user
+    plan: free
+    region: oregon
+    postgresMajorVersion: "18"

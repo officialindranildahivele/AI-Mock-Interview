@@ -10,9 +10,6 @@ const registerUser = async (req, res) => {
   try {
     const { name, email, password } = req.body;
 
-    console.log("Register API Hit");
-    console.log(req.body);
-
     const existingUser = await pool.query(
       "SELECT * FROM users WHERE email = $1",
       [email]

@@ -23,17 +23,17 @@ The primary application is a React frontend and Node.js/Express API backed by Po
 | Java portfolio API | Java 17, Spring Boot 4.2, Maven |
 | AI providers | OpenRouter, Gemini, DeepSeek; OpenAI is supported for voice transcription |
 | Tests and CI | Jest, JUnit 5, GitHub Actions |
-| Deployment config | Dockerfile and Render Blueprint for the Java API |
+| Deployment config | Render Blueprint for the React/Express app, PostgreSQL, and Java API |
 
 ## Requirements
 
 - Node.js `20.19+` or `22.12+` and npm for the React frontend.
-- PostgreSQL and a database schema compatible with the Express API.
+- PostgreSQL (the API applies its schema migrations at startup).
 - API credentials for the AI features you want to use.
 - Java 17 and Maven 3.6.3+ only if running the standalone Java API.
 - Docker only if building an image or enabling Docker-based code execution.
 
-> **Database setup:** This repository does not include database migrations or a schema-creation script. Configure a PostgreSQL database with the schema expected by the application before using database-backed features.
+> **Database note:** The Express API applies versioned SQL migrations at startup. The Render Blueprint uses a free PostgreSQL database for testing; Render states free databases expire after 30 days, so do not use it for durable or important data.
 
 ## Run locally
 
@@ -74,6 +74,7 @@ The example file is [`backend/.env.example`](backend/.env.example). Configure va
 | --- | --- |
 | `PORT` | Express API port; defaults to `8000`. |
 | `DB_USER`, `DB_HOST`, `DB_NAME`, `DB_PASSWORD`, `DB_PORT` | PostgreSQL connection settings. |
+| `DATABASE_URL` | Optional PostgreSQL connection string; takes precedence over individual `DB_*` settings. |
 | `JWT_SECRET` | Secret for signing authentication tokens; use a long, unique value. |
 | `ADMIN_EMAILS` | Optional comma-separated administrator email allowlist. |
 | `OPENROUTER_API_KEY`, `GEMINI_API_KEY`, `DEEPSEEK_API_KEY` | Credentials for text-generation features. |
@@ -84,7 +85,7 @@ The example file is [`backend/.env.example`](backend/.env.example). Configure va
 
 The AI provider service also accepts provider/model overrides, and transcription accepts optional endpoint/model overrides. See [`backend/services/aiProvider.js`](backend/services/aiProvider.js) and [`backend/services/transcribeAudio.js`](backend/services/transcribeAudio.js) for the supported names.
 
-The frontend API base URL is currently configured in [`backend/frontend/src/services/api.js`](backend/frontend/src/services/api.js). Update it if the Express API is hosted at a different origin.
+The frontend reads `VITE_API_BASE_URL` at build time and defaults to `http://localhost:8000/api` for local development.
 
 ### API overview
 
@@ -129,7 +130,7 @@ mvn spring-boot:run
 
 It defaults to port `8080` and respects `PORT`. Endpoints include `GET /actuator/health`, `POST /api/v1/interviews` with `{"role":"Backend Engineer"}`, `GET /api/v1/interviews`, and `GET /api/v1/interviews/{id}`. Session metadata is stored in memory and is lost on restart; do not send personal or sensitive data to this demo service.
 
-The root [`render.yaml`](render.yaml) describes a free-plan Render web service for this Java API. To deploy it, connect the repository to Render and apply the Blueprint. **The Blueprint is configuration only; no live Render service or public application URL is currently configured.** A free instance may spin down.
+The Java demo API is deployed at [ai-mock-interview-java-api.onrender.com](https://ai-mock-interview-java-api.onrender.com); its health endpoint is [`/actuator/health`](https://ai-mock-interview-java-api.onrender.com/actuator/health). This is separate from the main React/Express platform. The root [`render.yaml`](render.yaml) defines the Java demo API, Express API, React static site, and a free PostgreSQL database. The database is temporary (30-day expiry); choose a paid plan or another managed database for persistent production data. The Express service needs at least one AI provider key configured in Render for AI generation and answer feedback; configure a supported transcription key to enable server-side voice transcription. Never commit or share provider keys.
 
 ## Planning templates
 
@@ -141,12 +142,11 @@ These are project-planning templates, not proof of prior professional Jira or Sc
 ## Security and limitations
 
 - Never commit API keys, database passwords, JWT secrets, or real user resumes. `.env` files and uploaded resumes are excluded by `.gitignore`.
-- Resume files are stored locally under `backend/uploads/`; configure retention and access controls before deployment.
+- Resume files are stored locally under `backend/uploads/`; Render's ephemeral filesystem does not persist them across deploys. Configure durable private storage and retention before using real resumes.
 - Voice and camera features require browser permissions and may require HTTPS when deployed.
 - The coding runner is disabled by default in production. Use Docker isolation before accepting untrusted code; do not enable unsandboxed production execution.
-- Database migrations and schema setup are not included.
-- The frontend API origin is currently hard-coded.
-- The main React/Express application is not deployed; the Render Blueprint covers only the standalone Java API.
+- The Render free PostgreSQL database expires after 30 days; use a persistent database for real user data.
+- The main React/Express app and Java API are separate services; deploying the Java API alone does not deploy the interview website.
 
 ## Repository layout
 
@@ -157,6 +157,8 @@ backend/
 ├── middleware/   # Authentication and authorization
 ├── routes/       # Express API routes
 ├── services/     # AI, resume, transcription, and reporting logic
+├── migrations/   # Versioned PostgreSQL schema migrations
+├── scripts/      # Database migration and service startup
 ├── tests/        # Jest tests
 ├── uploads/      # Local resume uploads (ignored by Git)
 └── frontend/     # React + Vite application
