@@ -9,6 +9,7 @@ node_modules/
 # Build output
 dist/
 build/
+/services/interview-api/target/
 
 # Uploaded and temporary files
 backend/uploads/
