@@ -4,6 +4,13 @@ Practice technical, resume-based, voice, camera, and coding interviews with AI-g
 
 The primary application is a React frontend and Node.js/Express API backed by PostgreSQL. The repository also contains a standalone Java 17/Spring Boot interview-session API for portfolio demonstration; it is not connected to the primary frontend or Express backend.
 
+## Live application
+
+- Frontend: [AI Mock Interview](https://ai-mock-interview-web-eup6.onrender.com)
+- Express API health: [api/status](https://ai-mock-interview-backend-5ute.onrender.com/api/status)
+
+AI generation, answer feedback, and server-side voice transcription require provider credentials configured privately in Render. The deployed free PostgreSQL database is temporary and expires after 30 days.
+
 ## Features
 
 - Register and sign in; access protected interview and account pages.
