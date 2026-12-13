@@ -144,7 +144,7 @@ The Spring Boot REST API is deployed at [ai-mock-interview-java-api.onrender.com
 - [`planning/jira-backlog.csv`](planning/jira-backlog.csv) is a starter backlog for Jira CSV import.
 - [`planning/interview-api-sprint-tracker.xlsx`](planning/interview-api-sprint-tracker.xlsx) is an Excel tracker with status validation, summary formulas, and a chart.
 
-These are project-planning templates, not proof of prior professional Jira or Scrum experience.
+The API work was planned and tracked as user stories in a Jira Scrum sprint (AIMI project).
 
 ## Security and limitations
 
