@@ -126,7 +126,7 @@ const getInterviewHistory =
           ON a.question_id = q.id
           WHERE i.user_id = $1
           GROUP BY i.id
-          ORDER BY created_at DESC
+          ORDER BY i.created_at DESC
           `,
           [userId]
         );
