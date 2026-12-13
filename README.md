@@ -20,6 +20,7 @@ The application includes a React frontend and an Express API. It supports genera
 - **Backend:** Node.js, Express
 - **Database:** PostgreSQL
 - **AI providers:** OpenRouter, Gemini, and DeepSeek
+- **Testing and CI:** Jest, GitHub Actions
 
 ## Requirements
 
@@ -92,6 +93,7 @@ Run these from the relevant directory:
 | --- | --- | --- |
 | `backend` | `npm run dev` | Start the API with automatic restarts. |
 | `backend` | `npm start` | Start the API normally. |
+| `backend` | `npm test` | Run backend unit tests. |
 | `backend/frontend` | `npm run dev` | Start the Vite development server. |
 | `backend/frontend` | `npm run build` | Create a production frontend build. |
 | `backend/frontend` | `npm run preview` | Preview the production frontend build. |
@@ -121,4 +123,4 @@ backend/
 
 - The frontend API URL is configured in source rather than through a Vite environment variable.
 - Database schema creation and migrations are not included in this repository.
-- This project has no documented deployment or automated test workflow yet.
+- This project has no documented deployment workflow yet.
