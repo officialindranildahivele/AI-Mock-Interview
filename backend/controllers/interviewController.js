@@ -22,6 +22,17 @@ const createInterview =
       const userId =
         req.user.id;
 
+      const rawQuestions =
+        await generateQuestions(
+          role,
+          experience,
+          techStack,
+          company
+        );
+
+      const questions =
+        parseQuestionList(rawQuestions);
+
       const interviewResult =
         await pool.query(
           `
@@ -45,17 +56,6 @@ const createInterview =
 
       const interview =
         interviewResult.rows[0];
-
-      const rawQuestions =
-        await generateQuestions(
-          role,
-          experience,
-          techStack,
-          company
-        );
-
-      const questions =
-        parseQuestionList(rawQuestions);
 
       const savedQuestions =
         [];
