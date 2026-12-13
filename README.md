@@ -85,7 +85,7 @@ The example file is [`backend/.env.example`](backend/.env.example). Configure va
 
 The AI provider service also accepts provider/model overrides, and transcription accepts optional endpoint/model overrides. See [`backend/services/aiProvider.js`](backend/services/aiProvider.js) and [`backend/services/transcribeAudio.js`](backend/services/transcribeAudio.js) for the supported names.
 
-The frontend reads `VITE_API_BASE_URL` at build time and defaults to `http://localhost:8000/api` for local development.
+The frontend reads `VITE_API_BASE_URL` at build time and defaults to `http://localhost:8000/api` for local development. Render's `VITE_API_HOST` setting can be a service hostname with or without the `.onrender.com` suffix.
 
 ### API overview
 
