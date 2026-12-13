@@ -2,10 +2,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import AppShell from "../components/AppShell";
 import API from "../services/api";
-import {
-  getSpeechRecognition,
-  getSpeechRecognitionErrorMessage,
-} from "../utils/speechRecognition";
 
 const normalizeQuestions = (items = []) =>
   items.map((item, index) => ({
@@ -57,7 +53,6 @@ function Interview() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const recognitionRef = useRef(null);
   const mediaRecorderRef = useRef(null);
   const audioStreamRef = useRef(null);
   const recordingStartAtRef = useRef(null);
@@ -111,7 +106,6 @@ function Interview() {
 
   useEffect(
     () => () => {
-      recognitionRef.current?.stop();
       if (mediaRecorderRef.current?.state === "recording") {
         mediaRecorderRef.current.stop();
       }
@@ -210,96 +204,6 @@ function Interview() {
     }
 
     navigate(`/results/${id}`);
-  };
-
-  const startBrowserSpeechRecognition = () => {
-    setVoiceError("");
-
-    const Recognition = getSpeechRecognition();
-
-    if (!Recognition) {
-      setVoiceError("Speech recognition is not available in this browser.");
-      return;
-    }
-
-    const recognition = new Recognition();
-    const startingAnswer = answer.trim();
-    let finalTranscript = "";
-
-    recognition.lang = "en-US";
-    recognition.interimResults = true;
-    recognition.continuous = false;
-
-    recognition.onresult = (event) => {
-      let interim = "";
-
-      for (let index = event.resultIndex; index < event.results.length; index += 1) {
-        const transcript = event.results[index][0].transcript;
-
-        if (event.results[index].isFinal) {
-          finalTranscript += `${transcript} `;
-        } else {
-          interim += transcript;
-        }
-      }
-
-      const nextAnswer = [startingAnswer, finalTranscript, interim]
-        .filter(Boolean)
-        .join(" ")
-        .trim();
-
-      setAnswer(nextAnswer);
-      setInterimTranscript(interim);
-    };
-
-    recognition.onerror = (event) => {
-      const errorMessage = getSpeechRecognitionErrorMessage(event.error);
-      const errorCode = String(event.error || "").toLowerCase();
-
-      if (
-        ["network", "service-not-allowed", "not-allowed", "audio-capture"].some(
-          (code) => errorCode.includes(code)
-        ) &&
-        navigator.mediaDevices?.getUserMedia &&
-        window.MediaRecorder
-      ) {
-        setVoiceError(`${errorMessage} Falling back to microphone recording...`);
-        setListening(false);
-        startAudioRecorderVoiceAnswer();
-        return;
-      }
-
-      setVoiceError(errorMessage);
-      setListening(false);
-    };
-
-    recognition.onend = () => {
-      const finalAnswer = [startingAnswer, finalTranscript]
-        .filter(Boolean)
-        .join(" ")
-        .trim();
-
-      setListening(false);
-      setInterimTranscript("");
-
-      if (finalAnswer) {
-        setAnswer(finalAnswer);
-      }
-
-      if (voiceAutoSubmit && finalAnswer) {
-        submitAnswer(finalAnswer);
-      }
-    };
-
-    recognitionRef.current = recognition;
-
-    try {
-      recognition.start();
-      setListening(true);
-    } catch (err) {
-      setVoiceError(getSpeechRecognitionErrorMessage(err));
-      setListening(false);
-    }
   };
 
   const startAudioRecorderVoiceAnswer = async () => {
@@ -459,7 +363,6 @@ function Interview() {
       mediaRecorderRef.current.stop();
     }
 
-    recognitionRef.current?.stop();
     setListening(false);
   };
 
