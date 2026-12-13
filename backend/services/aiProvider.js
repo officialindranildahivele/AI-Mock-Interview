@@ -7,12 +7,14 @@ const SUPPORTED_PROVIDERS = [
   "openrouter",
   "gemini",
   "deepseek",
+  "openai",
 ];
 
 const DEFAULT_MODELS = {
   openrouter: "openai/gpt-oss-20b:free",
   gemini: "gemini-1.5-flash",
   deepseek: "deepseek-chat",
+  openai: "gpt-4o-mini",
 };
 
 const normalizeProvider = (value = "") =>
@@ -39,6 +41,10 @@ const hasProviderConfig = (provider) => {
     return Boolean(process.env.DEEPSEEK_API_KEY);
   }
 
+  if (provider === "openai") {
+    return Boolean(process.env.OPENAI_API_KEY);
+  }
+
   return false;
 };
 
@@ -55,7 +61,7 @@ const getProviderOrder = (purpose) => {
   if (preferred && preferred !== "auto") {
     if (!SUPPORTED_PROVIDERS.includes(preferred)) {
       throw new Error(
-        `Unsupported AI provider "${preferred}". Use openrouter, gemini, deepseek, or auto.`
+        `Unsupported AI provider "${preferred}". Use openrouter, gemini, deepseek, openai, or auto.`
       );
     }
 
@@ -95,6 +101,14 @@ const getModel = (provider, purpose) => {
       process.env[`DEEPSEEK_${purposeKey}_MODEL`] ||
       process.env.DEEPSEEK_MODEL ||
       DEFAULT_MODELS.deepseek
+    );
+  }
+
+  if (provider === "openai") {
+    return (
+      process.env[`OPENAI_${purposeKey}_MODEL`] ||
+      process.env.OPENAI_MODEL ||
+      DEFAULT_MODELS.openai
     );
   }
 
@@ -202,10 +216,44 @@ const generateWithDeepSeek = async ({
   return response.data.choices[0].message.content;
 };
 
+const generateWithOpenAI = async ({
+  prompt,
+  model,
+  temperature,
+}) => {
+  requireProviderConfig("openai");
+
+  const response =
+    await axios.post(
+      "https://api.openai.com/v1/chat/completions",
+      {
+        model,
+        messages: [
+          {
+            role: "user",
+            content: prompt,
+          },
+        ],
+        temperature,
+      },
+      {
+        headers: {
+          Authorization:
+            `Bearer ${process.env.OPENAI_API_KEY}`,
+          "Content-Type":
+            "application/json",
+        },
+      }
+    );
+
+  return response.data.choices[0].message.content;
+};
+
 const PROVIDER_HANDLERS = {
   openrouter: generateWithOpenRouter,
   gemini: generateWithGemini,
   deepseek: generateWithDeepSeek,
+  openai: generateWithOpenAI,
 };
 
 const generateText = async ({
@@ -218,7 +266,7 @@ const generateText = async ({
 
   if (providers.length === 0) {
     throw new Error(
-      "No AI provider is configured. Add OPENROUTER_API_KEY, GEMINI_API_KEY, or DEEPSEEK_API_KEY."
+      "No AI provider is configured. Add OPENROUTER_API_KEY, GEMINI_API_KEY, DEEPSEEK_API_KEY, or OPENAI_API_KEY."
     );
   }
 

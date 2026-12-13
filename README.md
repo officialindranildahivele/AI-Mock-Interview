@@ -28,7 +28,7 @@ AI generation, answer feedback, and server-side voice transcription require prov
 | Frontend | React 19, Vite 8, React Router, Tailwind CSS, Monaco Editor, MediaPipe |
 | Main API | Node.js, Express 5, PostgreSQL |
 | Java portfolio API | Java 17, Spring Boot 4.2, Maven |
-| AI providers | OpenRouter, Gemini, DeepSeek; OpenAI is supported for voice transcription |
+| AI providers | OpenRouter, Gemini, DeepSeek, and OpenAI for question generation and feedback; OpenAI also supports voice transcription |
 | Tests and CI | Jest, JUnit 5, GitHub Actions |
 | Deployment config | Render Blueprint for the React/Express app, PostgreSQL, and Java API |
 
@@ -84,9 +84,9 @@ The example file is [`backend/.env.example`](backend/.env.example). Configure va
 | `DATABASE_URL` | Optional PostgreSQL connection string; takes precedence over individual `DB_*` settings. |
 | `JWT_SECRET` | Secret for signing authentication tokens; use a long, unique value. |
 | `ADMIN_EMAILS` | Optional comma-separated administrator email allowlist. |
-| `OPENROUTER_API_KEY`, `GEMINI_API_KEY`, `DEEPSEEK_API_KEY` | Credentials for text-generation features. |
-| `AI_PROVIDER` | Optional provider preference: `auto`, `openrouter`, `gemini`, or `deepseek`. Defaults to automatic selection. |
-| `OPENAI_API_KEY` | Optional credential for voice transcription; not used for interview text generation. |
+| `OPENROUTER_API_KEY`, `GEMINI_API_KEY`, `DEEPSEEK_API_KEY`, `OPENAI_API_KEY` | Credentials for text-generation features. OpenAI also supports voice transcription. |
+| `AI_PROVIDER` | Optional provider preference: `auto`, `openrouter`, `gemini`, `deepseek`, or `openai`. Defaults to automatic selection. |
+| `OPENAI_MODEL` | Optional OpenAI text model override; defaults to `gpt-4o-mini`. OpenAI API usage may incur charges. |
 | `TRANSCRIPTION_PROVIDER` | Optional transcription provider: `auto`, `openai`, `gemini`, or `openrouter`. |
 | `CODE_RUNNER_MODE` | Code execution mode: `local`, `docker`, or `disabled`. Defaults to `local` outside production and `disabled` in production. |
 
