@@ -47,13 +47,39 @@ class InterviewControllerIntegrationTest {
         HttpResponse<String> listed = send("GET", "/api/v1/interviews", null);
 
         assertEquals(200, listed.statusCode());
-        assertTrue(objectMapper.readTree(listed.body()).findValues("id").stream()
+        assertTrue(objectMapper.readTree(listed.body()).path("content").findValues("id").stream()
                 .anyMatch(value -> value.asText().equals(id)));
 
         HttpResponse<String> retrieved = send("GET", "/api/v1/interviews/" + id, null);
 
         assertEquals(200, retrieved.statusCode());
         assertEquals(id, objectMapper.readTree(retrieved.body()).path("id").asText());
+    }
+
+    @Test
+    void paginatesUpdatesAndDeletesInterviews() throws Exception {
+        HttpResponse<String> first = send("POST", "/api/v1/interviews", "{\"role\":\"Backend Engineer\"}");
+        send("POST", "/api/v1/interviews", "{\"role\":\"Platform Engineer\"}");
+        String firstId = objectMapper.readTree(first.body()).path("id").asText();
+
+        HttpResponse<String> page = send("GET", "/api/v1/interviews?page=0&size=1", null);
+        JsonNode pageBody = objectMapper.readTree(page.body());
+        assertEquals(200, page.statusCode());
+        assertEquals(1, pageBody.path("content").size());
+        assertTrue(pageBody.path("page").path("totalElements").asLong() >= 2);
+
+        HttpResponse<String> updated = send(
+                "PUT",
+                "/api/v1/interviews/" + firstId,
+                "{\"role\":\"Staff Engineer\",\"status\":\"IN_PROGRESS\"}"
+        );
+        assertEquals(200, updated.statusCode());
+        assertEquals("Staff Engineer", objectMapper.readTree(updated.body()).path("role").asText());
+        assertEquals("IN_PROGRESS", objectMapper.readTree(updated.body()).path("status").asText());
+
+        HttpResponse<String> deleted = send("DELETE", "/api/v1/interviews/" + firstId, null);
+        assertEquals(204, deleted.statusCode());
+        assertEquals(404, send("GET", "/api/v1/interviews/" + firstId, null).statusCode());
     }
 
     @Test
@@ -72,6 +98,13 @@ class InterviewControllerIntegrationTest {
         );
 
         assertEquals(404, response.statusCode());
+
+        HttpResponse<String> invalidId = send("GET", "/api/v1/interviews/not-a-uuid", null);
+        assertEquals(400, invalidId.statusCode());
+        assertEquals(
+                "Invalid value for parameter 'id'",
+                objectMapper.readTree(invalidId.body()).path("detail").asText()
+        );
     }
 
     @Test
