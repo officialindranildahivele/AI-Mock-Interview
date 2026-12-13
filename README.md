@@ -127,9 +127,9 @@ cd services/interview-api
 mvn spring-boot:run
 ```
 
-It defaults to port `8080` and respects `PORT`. Endpoints include `GET /actuator/health`, `POST /api/v1/interviews` with `{"role":"Backend Engineer"}`, `GET /api/v1/interviews`, and `GET /api/v1/interviews/{id}`. Session metadata is stored in memory and is lost on restart; do not send personal or sensitive data to this demo service.
+It defaults to port `8080` and respects `PORT`. Endpoints include `GET /actuator/health`, `POST /api/v1/interviews` with `{"role":"Backend Engineer"}`, `GET /api/v1/interviews`, and `GET /api/v1/interviews/{id}`. The deployed service is available at [https://ai-mock-interview-java-api.onrender.com](https://ai-mock-interview-java-api.onrender.com); its health endpoint is [https://ai-mock-interview-java-api.onrender.com/actuator/health](https://ai-mock-interview-java-api.onrender.com/actuator/health). Session metadata is stored in memory and is lost on restart; do not send personal or sensitive data to this demo service.
 
-The root [`render.yaml`](render.yaml) describes a free-plan Render web service for this Java API. To deploy it, connect the repository to Render and apply the Blueprint. **The Blueprint is configuration only; no live Render service or public application URL is currently configured.** A free instance may spin down.
+The root [`render.yaml`](render.yaml) describes the free-plan Render web service for this Java API. The service may spin down after inactivity. The full React/Express platform is not deployed; it still needs a compatible PostgreSQL schema, provider credentials, and a configurable frontend API URL.
 
 ## Planning templates
 
