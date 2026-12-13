@@ -37,8 +37,15 @@ services:
     buildCommand: npm ci && npm run build
     staticPublishPath: dist
     envVars:
-      - key: VITE_API_BASE_URL
-        value: https://ai-mock-interview-backend.onrender.com/api
+      - key: VITE_API_HOST
+        fromService:
+          type: web
+          name: ai-mock-interview-backend
+          property: host
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
 
 databases:
   - name: ai-mock-interview-db

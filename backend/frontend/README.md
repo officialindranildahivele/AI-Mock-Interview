@@ -13,7 +13,7 @@ npm ci
 npm run dev
 ```
 
-The frontend defaults to `http://localhost:8000/api`. Set `VITE_API_BASE_URL` at build time to use a different API origin, for example `https://your-api.onrender.com/api`.
+The frontend defaults to `http://localhost:8000/api`. Set `VITE_API_BASE_URL` at build time to use an API base URL directly, or set `VITE_API_HOST` to a hostname (without a scheme) to use `https://<host>/api`.
 
 ## Other commands
 
