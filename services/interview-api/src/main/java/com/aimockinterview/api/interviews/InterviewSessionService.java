@@ -1,19 +1,24 @@
 package com.aimockinterview.api.interviews;
 
 import java.time.Instant;
-import java.util.Comparator;
-import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ConcurrentMap;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class InterviewSessionService {
-    private final ConcurrentMap<UUID, InterviewSession> sessions = new ConcurrentHashMap<>();
+    private static final int MAX_PAGE_SIZE = 100;
+
+    private final InterviewSessionRepository sessions;
+
+    public InterviewSessionService(InterviewSessionRepository sessions) {
+        this.sessions = sessions;
+    }
 
     public InterviewSession create(String role) {
         InterviewSession session = new InterviewSession(
@@ -22,21 +27,34 @@ public class InterviewSessionService {
                 "CREATED",
                 Instant.now()
         );
-        sessions.put(session.id(), session);
-        return session;
+        return sessions.save(session);
     }
 
-    public List<InterviewSession> findAll() {
-        return sessions.values().stream()
-                .sorted(Comparator.comparing(InterviewSession::createdAt).reversed())
-                .toList();
+    public Page<InterviewSession> findAll(Pageable pageable) {
+        Pageable boundedPageable = PageRequest.of(
+                pageable.getPageNumber(),
+                Math.min(pageable.getPageSize(), MAX_PAGE_SIZE),
+                pageable.getSort()
+        );
+        return sessions.findAll(boundedPageable);
     }
 
     public InterviewSession findById(UUID id) {
-        InterviewSession session = sessions.get(id);
-        if (session == null) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Interview session not found");
-        }
-        return session;
+        return sessions.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Interview session not found"
+                ));
+    }
+
+    public InterviewSession update(UUID id, String role, String status) {
+        InterviewSession session = findById(id);
+        session.update(role.trim(), status.trim());
+        return sessions.save(session);
+    }
+
+    public void delete(UUID id) {
+        InterviewSession session = findById(id);
+        sessions.delete(session);
     }
 }
