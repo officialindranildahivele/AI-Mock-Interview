@@ -11,6 +11,11 @@ dist/
 build/
 /services/interview-api/target/
 
+# Python caches
+__pycache__/
+.pytest_cache/
+*.py[cod]
+
 # Uploaded and temporary files
 backend/uploads/
 *.log
