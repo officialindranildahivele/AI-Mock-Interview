@@ -1,7 +1,7 @@
 {
-  "name": "backend",
+  "name": "ai-mock-interview-api",
   "version": "1.0.0",
-  "description": "",
+  "description": "Express API for the AI Mock Interview platform",
   "main": "server.js",
   "keywords": [],
   "author": "",
@@ -22,8 +22,7 @@
     "jsonwebtoken": "^9.0.3",
     "multer": "^2.2.0",
     "pdf-parse": "^1.1.1",
-    "pg": "^8.21.0",
-    "react-router-dom": "^7.18.0"
+    "pg": "^8.21.0"
   },
   "devDependencies": {
     "jest": "^30.5.2",

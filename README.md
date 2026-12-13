@@ -1,8 +1,8 @@
 # AI Mock Interview
 
-Practice interviews with AI-generated questions, answer feedback, resume-based sessions, and progress history.
+An AI-powered mock interview platform for technical, resume-based, voice, camera, and coding practice, with answer feedback, ATS-style resume analysis, and progress tracking.
 
-The application includes a React frontend and an Express API. It supports general, resume-based, voice, camera, and coding interview flows, plus resume ATS analysis. A standalone Java/Spring Boot API in `services/interview-api` demonstrates interview-session REST endpoints without replacing the existing Express backend.
+The main application is a React frontend and Node.js/Express API backed by PostgreSQL. A separate Java 17/Spring Boot API is included as a portfolio service; it is not connected to the React app or the Express API.
 
 ## Features
 
@@ -17,11 +17,11 @@ The application includes a React frontend and an Express API. It supports genera
 ## Technology
 
 - **Frontend:** React, Vite, React Router, Tailwind CSS
-- **Backend:** Node.js, Express; Java 17, Spring Boot
+- **Backend:** Node.js, Express, PostgreSQL; standalone Java 17/Spring Boot service
 - **Database:** PostgreSQL
 - **AI providers:** OpenRouter, Gemini, and DeepSeek
 - **Testing and CI:** Jest, JUnit 5, GitHub Actions
-- **Deployment:** Docker; Render Blueprint configuration for the Java API
+- **Deployment:** Docker image and Render Blueprint configuration for the Java API; no live deployment is currently configured
 
 ## Requirements
 
@@ -78,13 +78,17 @@ Configure these values in `backend/.env`:
 | `DB_PASSWORD` | PostgreSQL password. |
 | `DB_PORT` | PostgreSQL port; usually `5432`. |
 | `JWT_SECRET` | Secret used to sign authentication tokens. Use a long, unique random value. |
+| `ADMIN_EMAILS` | Optional comma-separated email allowlist for administrator access. |
 | `OPENROUTER_API_KEY` | Optional OpenRouter API key. |
 | `GEMINI_API_KEY` | Optional Google Gemini API key. |
 | `DEEPSEEK_API_KEY` | Optional DeepSeek API key. |
+| `OPENAI_API_KEY` | Optional OpenAI key for voice transcription. |
+| `AI_PROVIDER` | Optional text-generation provider: `auto`, `openrouter`, `gemini`, or `deepseek`. |
+| `TRANSCRIPTION_PROVIDER` | Optional voice transcription provider: `auto`, `openai`, `gemini`, or `openrouter`. |
 
-At least one AI provider key is needed for AI-powered features. By default, the backend automatically tries configured providers. You can set `AI_PROVIDER` to `openrouter`, `gemini`, `deepseek`, or `auto`; purpose-specific settings and model overrides are also supported in `backend/services/aiProvider.js`.
+At least one supported text-generation provider key is needed for AI-powered interview features. With `AI_PROVIDER=auto`, the backend tries configured providers. Provider-specific model overrides and purpose-specific provider selection are supported in `backend/services/aiProvider.js`. Voice transcription has its own provider selection and may use OpenAI, Gemini, or OpenRouter credentials.
 
-The frontend currently targets `http://localhost:8000/api` directly. If you change the API host or port, update the API base URL in `backend/frontend/src/services/api.js` as well.
+The frontend currently targets `http://localhost:8000/api` directly. If you change the API host or port, update the API base URL in `backend/frontend/src/services/api.js` as well. The coding feature can run code locally during development, be configured to use Docker, or be disabled; review `CODE_RUNNER_MODE` handling in `backend/controllers/codingController.js` before exposing code execution to users.
 
 ## Useful commands
 
