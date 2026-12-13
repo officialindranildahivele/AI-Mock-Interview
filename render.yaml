@@ -1,0 +1,8 @@
+services:
+  - type: web
+    name: ai-mock-interview-java-api
+    runtime: docker
+    plan: free
+    dockerfilePath: services/interview-api/Dockerfile
+    dockerContext: services/interview-api
+    healthCheckPath: /actuator/health

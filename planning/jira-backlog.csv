@@ -1,0 +1,10 @@
+Issue Type,Summary,Description,Priority,Labels,Story Points,Sprint,Status,Acceptance Criteria
+Story,Scaffold Spring Boot API,"Create a Java 17 Spring Boot service beside the existing Express backend.",High,spring-boot,2,Sprint 1,Done,"Application starts on PORT or 8080 and exposes health status."
+Story,Create interview session,"Add a validated REST endpoint that creates interview session metadata.",High,rest-api,3,Sprint 1,Done,"POST /api/v1/interviews returns 201, a session ID, and a Location header."
+Story,Retrieve interview session,"Add endpoints to list sessions and fetch a session by ID.",Medium,rest-api,2,Sprint 1,Done,"Existing IDs return session data; unknown IDs return 404."
+Story,Test API behavior,"Cover create, validation, retrieval, missing-session, and health behavior with JUnit.",High,junit,3,Sprint 1,Done,"Maven verify runs the integration tests successfully."
+Story,Build Docker image,"Create a multi-stage Java 17 image that runs as a non-root user.",High,docker,3,Sprint 1,In Progress,"docker build produces an image that listens on the configured PORT."
+Story,Add Java API CI,"Run Maven verification and Docker image build in GitHub Actions.",High,ci,3,Sprint 1,In Progress,"Pull requests run the Java tests and Docker build."
+Story,Configure Render Blueprint,"Add a Docker-based Render web service with an actuator health check.",Medium,render,2,Sprint 1,Done,"Blueprint points to the service Dockerfile and /actuator/health."
+Story,Deploy Java API to Render,"Connect the GitHub repository in Render and deploy the Blueprint.",Medium,render,2,Sprint 2,To Do,"A live Render URL returns UP from /actuator/health."
+Task,Prepare Jira and Excel planning files,"Create an import-ready backlog CSV and a sprint-tracking workbook.",Medium,planning,2,Sprint 1,Done,"CSV imports into Jira and workbook formulas/status summary are usable."

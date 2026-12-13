@@ -2,7 +2,7 @@
 
 Practice interviews with AI-generated questions, answer feedback, resume-based sessions, and progress history.
 
-The application includes a React frontend and an Express API. It supports general, resume-based, voice, camera, and coding interview flows, plus resume ATS analysis.
+The application includes a React frontend and an Express API. It supports general, resume-based, voice, camera, and coding interview flows, plus resume ATS analysis. A standalone Java/Spring Boot API in `services/interview-api` demonstrates interview-session REST endpoints without replacing the existing Express backend.
 
 ## Features
 
@@ -17,10 +17,11 @@ The application includes a React frontend and an Express API. It supports genera
 ## Technology
 
 - **Frontend:** React, Vite, React Router, Tailwind CSS
-- **Backend:** Node.js, Express
+- **Backend:** Node.js, Express; Java 17, Spring Boot
 - **Database:** PostgreSQL
 - **AI providers:** OpenRouter, Gemini, and DeepSeek
-- **Testing and CI:** Jest, GitHub Actions
+- **Testing and CI:** Jest, JUnit 5, GitHub Actions
+- **Deployment:** Docker; Render Blueprint configuration for the Java API
 
 ## Requirements
 
@@ -99,6 +100,29 @@ Run these from the relevant directory:
 | `backend/frontend` | `npm run preview` | Preview the production frontend build. |
 | `backend/frontend` | `npm run lint` | Run ESLint. |
 
+## Standalone Java interview API
+
+The Java service is a portfolio microservice alongside the existing Node.js application; the React frontend still uses the Express API. It manages interview-session metadata in memory, so sessions are cleared when the service restarts. Do not send personal or sensitive information to this demo service.
+
+Requirements: Java 17 and Maven 3.6.3 or later.
+
+```bash
+cd services/interview-api
+mvn test
+mvn spring-boot:run
+```
+
+The service defaults to port `8080` and respects the `PORT` environment variable. It exposes `GET /actuator/health`, `POST /api/v1/interviews` with `{"role":"Backend Engineer"}`, `GET /api/v1/interviews` to list sessions, and `GET /api/v1/interviews/{id}`.
+
+The root `render.yaml` defines a Docker-based Render web service using the free plan. To deploy, connect this GitHub repository to Render and create a Blueprint from `render.yaml`; Render will build the Java service's Dockerfile. The free instance may spin down, and the in-memory session store is not persistent. No live Render service has been provisioned by this repository change.
+
+## Project planning files
+
+- `planning/jira-backlog.csv` is a Jira CSV-import starter backlog. Import it into a Jira project and map the issue fields to your project workflow.
+- `planning/interview-api-sprint-tracker.xlsx` tracks the same work with status validation, formulas, and a summary chart. Update it as you complete and review the sprint.
+
+These are planning templates, not evidence of prior professional Jira or Scrum experience.
+
 ## Project layout
 
 ```text
@@ -110,6 +134,9 @@ backend/
 ├── services/     # AI, resume, transcription, and reporting logic
 ├── uploads/      # Local uploaded resumes (not tracked by Git)
 └── frontend/     # React + Vite application
+services/
+└── interview-api/ # Standalone Java/Spring Boot REST API
+planning/          # Jira import backlog and Excel sprint tracker
 ```
 
 ## Security and privacy
@@ -123,4 +150,4 @@ backend/
 
 - The frontend API URL is configured in source rather than through a Vite environment variable.
 - Database schema creation and migrations are not included in this repository.
-- This project has no documented deployment workflow yet.
+- The main React/Express application is not deployed; the Render Blueprint covers only the standalone Java API.
