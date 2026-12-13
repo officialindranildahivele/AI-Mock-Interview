@@ -1,61 +1,62 @@
 # AI Mock Interview
 
-An AI-powered mock interview platform for technical, resume-based, voice, camera, and coding practice, with answer feedback, ATS-style resume analysis, and progress tracking.
+Practice technical, resume-based, voice, camera, and coding interviews with AI-generated questions and feedback. The platform also includes ATS-style resume analysis, interview history, and progress tracking.
 
-The main application is a React frontend and Node.js/Express API backed by PostgreSQL. A separate Java 17/Spring Boot API is included as a portfolio service; it is not connected to the React app or the Express API.
+The primary application is a React frontend and Node.js/Express API backed by PostgreSQL. The repository also contains a standalone Java 17/Spring Boot interview-session API for portfolio demonstration; it is not connected to the primary frontend or Express backend.
 
 ## Features
 
-- Create interview sessions and practice technical questions.
-- Get AI-generated questions and answer evaluations.
-- Upload a resume to build a tailored interview or run an ATS-style scan.
-- Practice with voice and camera interview experiences.
-- Work through coding interview questions in an embedded editor.
-- Review interview history, results, and leaderboard data.
-- Sign in and register accounts; admin pages are role-protected.
+- Register and sign in; access protected interview and account pages.
+- Generate interview questions and receive AI feedback on answers.
+- Upload a resume to create tailored interview practice or run an ATS-style scan.
+- Practice with voice and camera interview flows.
+- Solve coding questions in an embedded editor with selectable languages.
+- Review interview history, results, leaderboard data, and admin overview.
+- Use a separate Java API to create and retrieve interview-session metadata.
 
-## Technology
+## Architecture and technology
 
-- **Frontend:** React, Vite, React Router, Tailwind CSS
-- **Backend:** Node.js, Express, PostgreSQL; standalone Java 17/Spring Boot service
-- **Database:** PostgreSQL
-- **AI providers:** OpenRouter, Gemini, and DeepSeek
-- **Testing and CI:** Jest, JUnit 5, GitHub Actions
-- **Deployment:** Docker image and Render Blueprint configuration for the Java API; no live deployment is currently configured
+| Area | Technologies |
+| --- | --- |
+| Frontend | React 19, Vite 8, React Router, Tailwind CSS, Monaco Editor, MediaPipe |
+| Main API | Node.js, Express 5, PostgreSQL |
+| Java portfolio API | Java 17, Spring Boot 4.2, Maven |
+| AI providers | OpenRouter, Gemini, DeepSeek; OpenAI is supported for voice transcription |
+| Tests and CI | Jest, JUnit 5, GitHub Actions |
+| Deployment config | Dockerfile and Render Blueprint for the Java API |
 
 ## Requirements
 
-- Node.js compatible with Vite 8 (Node.js `20.19+` or `22.12+`)
-- npm
-- PostgreSQL with a compatible application schema
-- An API key for at least one supported AI provider for AI features
+- Node.js `20.19+` or `22.12+` and npm for the React frontend.
+- PostgreSQL and a database schema compatible with the Express API.
+- API credentials for the AI features you want to use.
+- Java 17 and Maven 3.6.3+ only if running the standalone Java API.
+- Docker only if building an image or enabling Docker-based code execution.
 
-> **Database note:** This repository does not currently include database migrations or a schema setup script. Create/configure a PostgreSQL database with the schema expected by the application before using database-backed features.
+> **Database setup:** This repository does not include database migrations or a schema-creation script. Configure a PostgreSQL database with the schema expected by the application before using database-backed features.
 
-## Getting started
+## Run locally
 
-Clone the repository and install dependencies in each app directory:
+Clone the repository and install the backend dependencies:
 
 ```bash
 git clone https://github.com/officialindranildahivele/AI-Mock-Interview.git
-cd AI-Mock-Interview
-
-cd backend
+cd AI-Mock-Interview/backend
 npm ci
 cp .env.example .env
 mkdir -p uploads
 ```
 
-Edit `backend/.env` with your PostgreSQL connection details and AI provider key(s). Do not commit this file or put API keys in the frontend.
+Set the database credentials and required provider keys in `backend/.env`. Keep secrets out of source control.
 
-In one terminal, start the API:
+Start the API in one terminal:
 
 ```bash
 cd backend
 npm run dev
 ```
 
-In another terminal, start the frontend:
+Start the frontend in a second terminal:
 
 ```bash
 cd backend/frontend
@@ -63,95 +64,103 @@ npm ci
 npm run dev
 ```
 
-Open the frontend URL printed by Vite (by default, [http://localhost:5173](http://localhost:5173)). The API listens on port `8000` by default; its status endpoint is [http://localhost:8000/api/status](http://localhost:8000/api/status).
+Open the Vite URL (usually [http://localhost:5173](http://localhost:5173)). The Express API defaults to port `8000`; check [http://localhost:8000/api/status](http://localhost:8000/api/status) for its health response.
 
-## Environment configuration
+## Configuration
 
-Configure these values in `backend/.env`:
+The example file is [`backend/.env.example`](backend/.env.example). Configure values in `backend/.env`:
 
 | Variable | Purpose |
 | --- | --- |
-| `PORT` | Backend port; defaults to `8000` when unset. |
-| `DB_USER` | PostgreSQL user. |
-| `DB_HOST` | PostgreSQL host. |
-| `DB_NAME` | PostgreSQL database name. |
-| `DB_PASSWORD` | PostgreSQL password. |
-| `DB_PORT` | PostgreSQL port; usually `5432`. |
-| `JWT_SECRET` | Secret used to sign authentication tokens. Use a long, unique random value. |
-| `ADMIN_EMAILS` | Optional comma-separated email allowlist for administrator access. |
-| `OPENROUTER_API_KEY` | Optional OpenRouter API key. |
-| `GEMINI_API_KEY` | Optional Google Gemini API key. |
-| `DEEPSEEK_API_KEY` | Optional DeepSeek API key. |
-| `OPENAI_API_KEY` | Optional OpenAI key for voice transcription. |
-| `AI_PROVIDER` | Optional text-generation provider: `auto`, `openrouter`, `gemini`, or `deepseek`. |
-| `TRANSCRIPTION_PROVIDER` | Optional voice transcription provider: `auto`, `openai`, `gemini`, or `openrouter`. |
+| `PORT` | Express API port; defaults to `8000`. |
+| `DB_USER`, `DB_HOST`, `DB_NAME`, `DB_PASSWORD`, `DB_PORT` | PostgreSQL connection settings. |
+| `JWT_SECRET` | Secret for signing authentication tokens; use a long, unique value. |
+| `ADMIN_EMAILS` | Optional comma-separated administrator email allowlist. |
+| `OPENROUTER_API_KEY`, `GEMINI_API_KEY`, `DEEPSEEK_API_KEY` | Credentials for text-generation features. |
+| `AI_PROVIDER` | Optional provider preference: `auto`, `openrouter`, `gemini`, or `deepseek`. Defaults to automatic selection. |
+| `OPENAI_API_KEY` | Optional credential for voice transcription; not used for interview text generation. |
+| `TRANSCRIPTION_PROVIDER` | Optional transcription provider: `auto`, `openai`, `gemini`, or `openrouter`. |
+| `CODE_RUNNER_MODE` | Code execution mode: `local`, `docker`, or `disabled`. Defaults to `local` outside production and `disabled` in production. |
 
-At least one supported text-generation provider key is needed for AI-powered interview features. With `AI_PROVIDER=auto`, the backend tries configured providers. Provider-specific model overrides and purpose-specific provider selection are supported in `backend/services/aiProvider.js`. Voice transcription has its own provider selection and may use OpenAI, Gemini, or OpenRouter credentials.
+The AI provider service also accepts provider/model overrides, and transcription accepts optional endpoint/model overrides. See [`backend/services/aiProvider.js`](backend/services/aiProvider.js) and [`backend/services/transcribeAudio.js`](backend/services/transcribeAudio.js) for the supported names.
 
-The frontend currently targets `http://localhost:8000/api` directly. If you change the API host or port, update the API base URL in `backend/frontend/src/services/api.js` as well. The coding feature can run code locally during development, be configured to use Docker, or be disabled; review `CODE_RUNNER_MODE` handling in `backend/controllers/codingController.js` before exposing code execution to users.
+The frontend API base URL is currently configured in [`backend/frontend/src/services/api.js`](backend/frontend/src/services/api.js). Update it if the Express API is hosted at a different origin.
 
-## Useful commands
+### API overview
 
-Run these from the relevant directory:
+The Express API is mounted under `/api`:
 
-| Directory | Command | Description |
+| Route prefix | Purpose |
+| --- | --- |
+| `/api/auth` | Registration and login |
+| `/api/user` | Current profile and leaderboard |
+| `/api/interview` | Create interviews, history, details, and results |
+| `/api/answer` | Submit answers and transcribe voice answers |
+| `/api/resume` | Resume upload and ATS scan |
+| `/api/coding` | Run coding submissions |
+| `/api/history`, `/api/result` | Interview history and results |
+| `/api/admin` | Protected admin overview |
+| `/api/status` | API status check |
+
+Most application routes require authentication. The root route, `/api/status`, and the registration/login routes are public.
+
+## Tests and useful commands
+
+| Directory | Command | Purpose |
 | --- | --- | --- |
-| `backend` | `npm run dev` | Start the API with automatic restarts. |
-| `backend` | `npm start` | Start the API normally. |
-| `backend` | `npm test` | Run backend unit tests. |
-| `backend/frontend` | `npm run dev` | Start the Vite development server. |
-| `backend/frontend` | `npm run build` | Create a production frontend build. |
-| `backend/frontend` | `npm run preview` | Preview the production frontend build. |
+| `backend` | `npm test` | Run Jest tests. |
+| `backend` | `npm run dev` | Start Express with automatic restarts. |
+| `backend` | `npm start` | Start Express normally. |
 | `backend/frontend` | `npm run lint` | Run ESLint. |
+| `backend/frontend` | `npm run build` | Build the frontend for production. |
+| `backend/frontend` | `npm run preview` | Preview the production build. |
+| repository root | `mvn -B -f services/interview-api/pom.xml verify` | Test and package the Java API. |
+
+GitHub Actions runs the backend tests, frontend lint/build, Java tests, and Java Docker image build on pushes and pull requests.
 
 ## Standalone Java interview API
 
-The Java service is a portfolio microservice alongside the existing Node.js application; the React frontend still uses the Express API. It manages interview-session metadata in memory, so sessions are cleared when the service restarts. Do not send personal or sensitive information to this demo service.
-
-Requirements: Java 17 and Maven 3.6.3 or later.
+This service runs alongside the main app and does not replace the Express API:
 
 ```bash
 cd services/interview-api
-mvn test
 mvn spring-boot:run
 ```
 
-The service defaults to port `8080` and respects the `PORT` environment variable. It exposes `GET /actuator/health`, `POST /api/v1/interviews` with `{"role":"Backend Engineer"}`, `GET /api/v1/interviews` to list sessions, and `GET /api/v1/interviews/{id}`.
+It defaults to port `8080` and respects `PORT`. Endpoints include `GET /actuator/health`, `POST /api/v1/interviews` with `{"role":"Backend Engineer"}`, `GET /api/v1/interviews`, and `GET /api/v1/interviews/{id}`. Session metadata is stored in memory and is lost on restart; do not send personal or sensitive data to this demo service.
 
-The root `render.yaml` defines a Docker-based Render web service using the free plan. To deploy, connect this GitHub repository to Render and create a Blueprint from `render.yaml`; Render will build the Java service's Dockerfile. The free instance may spin down, and the in-memory session store is not persistent. No live Render service has been provisioned by this repository change.
+The root [`render.yaml`](render.yaml) describes a free-plan Render web service for this Java API. To deploy it, connect the repository to Render and apply the Blueprint. **The Blueprint is configuration only; no live Render service or public application URL is currently configured.** A free instance may spin down.
 
-## Project planning files
+## Planning templates
 
-- `planning/jira-backlog.csv` is a Jira CSV-import starter backlog. Import it into a Jira project and map the issue fields to your project workflow.
-- `planning/interview-api-sprint-tracker.xlsx` tracks the same work with status validation, formulas, and a summary chart. Update it as you complete and review the sprint.
+- [`planning/jira-backlog.csv`](planning/jira-backlog.csv) is a starter backlog for Jira CSV import.
+- [`planning/interview-api-sprint-tracker.xlsx`](planning/interview-api-sprint-tracker.xlsx) is an Excel tracker with status validation, summary formulas, and a chart.
 
-These are planning templates, not evidence of prior professional Jira or Scrum experience.
+These are project-planning templates, not proof of prior professional Jira or Scrum experience.
 
-## Project layout
+## Security and limitations
+
+- Never commit API keys, database passwords, JWT secrets, or real user resumes. `.env` files and uploaded resumes are excluded by `.gitignore`.
+- Resume files are stored locally under `backend/uploads/`; configure retention and access controls before deployment.
+- Voice and camera features require browser permissions and may require HTTPS when deployed.
+- The coding runner is disabled by default in production. Use Docker isolation before accepting untrusted code; do not enable unsandboxed production execution.
+- Database migrations and schema setup are not included.
+- The frontend API origin is currently hard-coded.
+- The main React/Express application is not deployed; the Render Blueprint covers only the standalone Java API.
+
+## Repository layout
 
 ```text
 backend/
-├── config/       # Database connection
-├── controllers/  # API request handlers
+├── config/       # PostgreSQL connection
+├── controllers/  # Express request handlers
 ├── middleware/   # Authentication and authorization
 ├── routes/       # Express API routes
 ├── services/     # AI, resume, transcription, and reporting logic
-├── uploads/      # Local uploaded resumes (not tracked by Git)
+├── tests/        # Jest tests
+├── uploads/      # Local resume uploads (ignored by Git)
 └── frontend/     # React + Vite application
 services/
-└── interview-api/ # Standalone Java/Spring Boot REST API
-planning/          # Jira import backlog and Excel sprint tracker
+└── interview-api/ # Standalone Java/Spring Boot API
+planning/          # Jira CSV and Excel tracker
 ```
-
-## Security and privacy
-
-- Keep `backend/.env` private. The root `.gitignore` excludes environment files, dependencies, and uploaded files.
-- Never publish API keys, database passwords, JWT secrets, or real user resumes.
-- Resume uploads are stored locally in `backend/uploads/`; review your retention and access requirements before deploying.
-- Voice and camera features may require browser permission and a secure context when deployed.
-
-## Current limitations
-
-- The frontend API URL is configured in source rather than through a Vite environment variable.
-- Database schema creation and migrations are not included in this repository.
-- The main React/Express application is not deployed; the Render Blueprint covers only the standalone Java API.
